@@ -214,10 +214,10 @@ module.exports = grammar({
     ),
 
     // qualident = [ident "."] ident
-    qualident: $ => prec.left(choice(
-      seq($.ident),
-      seq(field("qualifier", $.ident), '.', field("property", $.ident)),
-    )),
+	qualident: $ => choice(
+  	  $.ident,
+      prec.left(seq(field("qualifier", $.ident), '.', field("property", $.ident))),
+    ),
 
     // ident_def = ident ["*"]
     ident_def: $ => seq($.ident, optional($.kStar)),
