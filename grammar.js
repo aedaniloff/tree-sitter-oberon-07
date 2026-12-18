@@ -155,7 +155,7 @@ module.exports = grammar({
         field("parentrec", $.base_type),
         ')'
       )),
-      optional($.field_list_seq)
+      optional($.field_list_seq),
       $.kEnd
     ),
 
@@ -214,10 +214,10 @@ module.exports = grammar({
     ),
 
     // qualident = [ident "."] ident
-	qualident: $ => choice(
+	qualident: $ => prec.right(choice(
   	  $.ident,
-      prec.left(seq(field("qualifier", $.ident), '.', field("property", $.ident))),
-    ),
+  	  seq(field("qualifier", $.ident), '.', field("property", $.ident)),
+	)),
 
     // ident_def = ident ["*"]
     ident_def: $ => seq($.ident, optional($.kStar)),
@@ -539,6 +539,6 @@ module.exports = grammar({
 
     ident: $ => token(identifier),
 
-    comment: $ => token(seq(/[(][*]([^*]*[*]+[^)*])*[^*]*[*]+[)]/)),
+    comment: $ => token(/[(][*]([^*]*[*]+[^)*])*[^*]*[*]+[)]/),
   }
 });

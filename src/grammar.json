@@ -1,4 +1,5 @@
 {
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/grammar.schema.json",
   "name": "oberon07",
   "word": "ident",
   "rules": {
@@ -473,29 +474,33 @@
       ]
     },
     "field_list_seq": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "field_list"
-        },
-        {
-          "type": "REPEAT",
-          "content": {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "STRING",
-                "value": ";"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "field_list"
-              }
-            ]
+      "type": "PREC_LEFT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "field_list"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": ";"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "field_list"
+                }
+              ]
+            }
           }
-        }
-      ]
+        ]
+      }
     },
     "field_list": {
       "type": "SEQ",
@@ -731,19 +736,14 @@
       ]
     },
     "qualident": {
-      "type": "PREC_LEFT",
+      "type": "PREC_RIGHT",
       "value": 0,
       "content": {
         "type": "CHOICE",
         "members": [
           {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "ident"
-              }
-            ]
+            "type": "SYMBOL",
+            "name": "ident"
           },
           {
             "type": "SEQ",
@@ -784,17 +784,8 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "kStar"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "kMinus"
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "kStar"
             },
             {
               "type": "BLANK"
@@ -2272,12 +2263,20 @@
                     "type": "CHOICE",
                     "members": [
                       {
-                        "type": "STRING",
-                        "value": "+"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "+"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "-"
+                          }
+                        ]
                       },
                       {
-                        "type": "STRING",
-                        "value": "-"
+                        "type": "BLANK"
                       }
                     ]
                   },
@@ -2525,13 +2524,8 @@
     "comment": {
       "type": "TOKEN",
       "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "PATTERN",
-            "value": "[(][*]([^*]*[*]+[^)*])*[^*]*[*]+[)]"
-          }
-        ]
+        "type": "PATTERN",
+        "value": "[(][*]([^*]*[*]+[^)*])*[^*]*[*]+[)]"
       }
     }
   },
@@ -2549,6 +2543,6 @@
   "precedences": [],
   "externals": [],
   "inline": [],
-  "supertypes": []
+  "supertypes": [],
+  "reserved": {}
 }
-
