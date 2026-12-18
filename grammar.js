@@ -155,8 +155,7 @@ module.exports = grammar({
         field("parentrec", $.base_type),
         ')'
       )),
-      optional($.field_list_seq),
-      optional(";"),
+      optional($.field_list_seq)
       $.kEnd
     ),
 
