@@ -219,10 +219,8 @@ module.exports = grammar({
       seq(field("qualifier", $.ident), '.', field("property", $.ident)),
     )),
 
-    // ident_def = ident ["*" | "-"]
-    ident_def: $ => seq(
-      $.ident, optional(choice($.kStar, $.kMinus))
-    ),
+    // ident_def = ident ["*"]
+    ident_def: $ => seq($.ident, optional($.kStar)),
 
     // variable_decl = ident_list ":" type
     variable_decl: $ => seq(
