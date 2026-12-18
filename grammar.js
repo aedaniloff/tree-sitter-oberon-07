@@ -19,7 +19,7 @@ const
   ),
 
   // scale_factor = "E" ["+" | "-"] digit {digit}
-  scale_factor = seq('E', choice('+', '-'), digit, repeat(digit)),
+  scale_factor = seq('E', optional(choice('+', '-')), digit, repeat(digit)),
 
   // real = digit {digit} "." {digit} [scale_factor]
   real_number = seq(
