@@ -1,28 +1,12 @@
-const
-  letter = /[a-zA-Z]/,
-  digit = /[0-9]/,
-  hex_digit = /[0-9A-F]/,
-  string_literal = choice(
-    /"[^"\n]*"/,
-    seq(digit, repeat(hex_digit), 'X')
-  ),
-  identifier = seq(letter, repeat(choice(letter, digit))),
-  int_literal = choice(
-    seq(digit, repeat(digit)),
-    seq(digit, repeat(hex_digit), 'H')
-  ),
-  scale_factor = seq('E', optional(choice('+', '-')), digit, repeat(digit)),
-  real_number = seq(
-    digit, repeat(digit), '.',
-    repeat(digit), optional(scale_factor)
-  );
-
 module.exports = grammar({
   name: 'oberon07',
   extras: $ => [$.comment, /\s/],
   word: $ => $.ident,
 
   rules: {
+    // ============================================================
+    // Module
+    // ============================================================
     module: $ => seq(
       $.module_header,
       optional($.import_list),
@@ -34,36 +18,41 @@ module.exports = grammar({
       $.module_footer
     ),
 
-    module_header: $ => seq($.kModule, field("name", $.ident), ';'),
-    module_footer: $ => seq($.kEnd, field("name", $.ident), '.'),
-    
+    module_header: $ => seq($.kModule, field("modulename", $.ident), ';'),
+    module_footer: $ => seq($.kEnd, field("modulename", $.ident), '.'),
+
     module_body: $ => seq(
       $.kBegin,
-      optional($.statement),
-      repeat(seq(';', optional($.statement)))
+      seq(
+        optional($.statement),
+        repeat(seq(';', optional($.statement)))
+      )
     ),
 
+    // ============================================================
+    // Imports
+    // ============================================================
     import_list: $ => seq(
       $.kImport, $.import, repeat(seq(',', $.import)), ';'
     ),
 
     import: $ => seq(
-      field("alias", $.ident),
-      optional(seq(':=', field("module", $.ident)))
+      field("modulealias", $.ident),
+      optional(seq(':=', field("impmodule", $.ident)))
     ),
 
+    // ============================================================
+    // Declarations
+    // ============================================================
     const_decls: $ => seq($.kConst, repeat($.const_decl)),
-    const_decl: $ => seq(field("name", $.ident_def), '=', $.expression, ';'),
+    const_decl: $ => seq($.ident_def, '=', $.const_expression, ';'),
+    const_expression: $ => $.expression,
 
     type_decls: $ => seq($.kType, repeat($.type_decl)),
-    type_decl: $ => seq(field("name", $.ident_def), '=', $.type, ';'),
+    type_decl: $ => seq($.ident_def, '=', $.type, ';'),
 
-    type: $ => choice(
-      $.base_type,
-      $.struct_type
-    ),
+    type: $ => choice($.base_type, $.struct_type),
 
-    // base_type определён здесь (один раз!)
     base_type: $ => $.qualident,
 
     struct_type: $ => choice(
@@ -77,47 +66,70 @@ module.exports = grammar({
       $.kArray, $.length, repeat(seq(',', $.length)), $.kOf, $.type
     ),
 
-    length: $ => $.expression,
+    length: $ => $.const_expression,
 
     record_type: $ => seq(
       $.kRecord,
-      optional(seq('(', field("base", $.qualident), ')')),
-      optional($.field_list_sequence),
+      optional(seq('(', field("parentrec", $.base_type), ')')),
+      optional($.field_list_seq),
       $.kEnd
     ),
 
-    field_list_sequence: $ => prec.left(seq(
+    field_list_seq: $ => prec.left(seq(
       $.field_list, repeat(seq(';', $.field_list))
     )),
 
     field_list: $ => seq($.ident_list, ':', $.type),
 
     ident_list: $ => seq(
-      field("name", $.ident_def),
-      repeat(seq(',', field("name", $.ident_def)))
+      $.ident_def, repeat(seq(',', $.ident_def))
     ),
 
-    qualident: $ => prec.left(1, choice(
+    pointer_type: $ => seq($.kPointer, $.kTo, $.type),
+
+    procedure_type: $ => seq($.kProcedure, optional($.formal_params)),
+
+    formal_params: $ => seq(
+      '(',
+      optional(seq($.fp_section, repeat(seq(';', $.fp_section)))),
+      ')',
+      optional(seq(':', field("returntype", $.qualident)))
+    ),
+
+    fp_section: $ => seq(
+      optional($.kVar),
+      field("param", $.ident),
+      repeat(seq(',', field("param", $.ident))),
+      ':',
+      field("paramtype", $.formal_type)
+    ),
+
+    formal_type: $ => seq(
+      repeat(seq($.kArray, $.kOf)),
+      $.qualident
+    ),
+
+    qualident: $ => prec.right(choice(
       $.ident,
       seq(field("qualifier", $.ident), '.', field("property", $.ident))
     )),
 
-    pointer_type: $ => seq($.kPointer, $.kTo, $.type),
-
-    procedure_type: $ => seq($.kProcedure, optional($.formal_parameters)),
+    ident_def: $ => seq($.ident, optional($.kStar)),
 
     variable_decls: $ => seq($.kVar, repeat($.variable_decl)),
     variable_decl: $ => seq($.ident_list, ':', $.type, ';'),
 
+    // ============================================================
+    // Procedures
+    // ============================================================
     procedure_decl: $ => seq(
       $.procedure_heading, ';',
       $.procedure_body,
-      field("name", $.ident),
-      ';'
+      field("procname", $.ident), ';'
     ),
 
     procedure_heading: $ => seq(
-      $.kProcedure, field("name", $.ident_def), optional($.formal_parameters)
+      $.kProcedure, $.ident_def, optional($.formal_params)
     ),
 
     procedure_body: $ => seq(
@@ -127,39 +139,22 @@ module.exports = grammar({
       repeat($.procedure_decl),
       optional(seq(
         $.kBegin,
-        optional($.statement),
-        repeat(seq(';', optional($.statement)))
+        seq(
+          optional($.statement),
+          repeat(seq(';', optional($.statement)))
+        )
       )),
       optional(seq($.kReturn, $.expression)),
       $.kEnd
     ),
 
-    formal_parameters: $ => seq(
-      '(',
-      optional(seq($.fp_section, repeat(seq(';', $.fp_section)))),
-      ')',
-      optional(seq(':', field("return_type", $.qualident)))
-    ),
-
-    fp_section: $ => seq(
-      optional($.kVar),
-      field("param", $.ident),
-      repeat(seq(',', field("param", $.ident))),
-      ':',
-      $.formal_type
-    ),
-
-    formal_type: $ => seq(
-      repeat(seq($.kArray, $.kOf)),
-      $.qualident
-    ),
-
+    // ============================================================
+    // Expressions
+    // ============================================================
     expression: $ => seq(
       $.simple_expression,
-      optional($.relation_suffix)
+      optional(seq($.relation, $.simple_expression))
     ),
-
-    relation_suffix: $ => seq($.relation, $.simple_expression),
 
     relation: $ => choice(
       '=', '#', '<', '<=', '>', '>=',
@@ -167,75 +162,104 @@ module.exports = grammar({
     ),
 
     simple_expression: $ => seq(
-      optional(choice('+', '-')),
+      optional(choice($.kPlus, $.kMinus)),
       $.term,
-      repeat(seq(choice('+', '-', $.kOr), $.term))
+      repeat(seq($.add_operator, $.term))
     ),
+
+    add_operator: $ => choice($.kPlus, $.kMinus, $.kOr),
 
     term: $ => seq(
       $.factor,
-      repeat(seq(choice('*', '/', $.kDiv, $.kMod, '&'), $.factor))
+      repeat(seq($.mul_operator, $.factor))
+    ),
+
+    mul_operator: $ => choice(
+      $.kStar, $.kSlash, $.kDiv, $.kMod, '&'
     ),
 
     factor: $ => choice(
       $.number,
-      $.string_literal,
-      $.set_literal,
+      $.string,
       $.kNil, $.kTrue, $.kFalse,
+      $.set,
+      seq($.designator, optional($.actual_params)),
       seq('(', $.expression, ')'),
-      seq('~', $.factor),
-      $.designator_with_params
+      seq('~', $.factor)
     ),
 
-    designator: $ => prec.left(1, seq(
+    designator: $ => prec.left(seq(
       $.qualident,
-      repeat(choice(
-        seq('.', $.ident),
-        seq('[', $.exp_list, ']'),
-        '^',
-        seq('(', $.qualident, ')')
-      ))
+      repeat($.selector)
     )),
 
-    designator_with_params: $ => seq(
-      $.designator,
-      optional($.actual_parameters)
+    selector: $ => choice(
+      seq('.', $.ident),
+      seq('[', $.expression_list, ']'),
+      '^',
+      seq('(', $.qualident, ')')
     ),
 
+    // ============================================================
+    // Sets
+    // ============================================================
+    set: $ => seq(
+      '{',
+      optional(seq($.element, repeat(seq(',', $.element)))),
+      '}'
+    ),
+
+    element: $ => seq(
+      $.expression,
+      optional(seq('..', $.expression))
+    ),
+
+    expression_list: $ => seq(
+      $.expression, repeat(seq(',', $.expression))
+    ),
+
+    actual_params: $ => seq(
+      '(', optional($.expression_list), ')'
+    ),
+
+    // ============================================================
+    // Statements
+    // ============================================================
     statement: $ => choice(
       $.assignment,
       $.procedure_call,
       $.if_statement,
       $.case_statement,
       $.while_statement,
-      $.for_statement,
-      $.repeat_statement
+      $.repeat_statement,
+      $.for_statement
     ),
 
     assignment: $ => seq($.designator, ':=', $.expression),
 
     procedure_call: $ => seq(
-      $.designator,
-      optional($.actual_parameters)
+      $.designator, optional($.actual_params)
     ),
-
-    actual_parameters: $ => seq('(', optional($.exp_list), ')'),
-
-    exp_list: $ => seq($.expression, repeat(seq(',', $.expression))),
 
     if_statement: $ => seq(
       $.kIf, $.expression, $.kThen,
-      optional($.statement),
-      repeat(seq(';', optional($.statement))),
-      repeat(seq(
-        $.kElseif, $.expression, $.kThen,
+      seq(
         optional($.statement),
         repeat(seq(';', optional($.statement)))
+      ),
+      repeat(seq(
+        $.kElseif, $.expression, $.kThen,
+        seq(
+          optional($.statement),
+          repeat(seq(';', optional($.statement)))
+        )
       )),
       optional(seq(
         $.kElse,
-        optional($.statement),
-        repeat(seq(';', optional($.statement)))
+        seq(
+          optional($.statement),
+          repeat(seq(';', optional($.statement)))
+        )
       )),
       $.kEnd
     ),
@@ -249,100 +273,122 @@ module.exports = grammar({
 
     case_clause: $ => seq(
       $.case_label_list, ':',
-      optional($.statement),
-      repeat(seq(';', optional($.statement)))
+      seq(
+        optional($.statement),
+        repeat(seq(';', optional($.statement)))
+      )
     ),
 
     case_label_list: $ => seq(
-      $.label_range,
-      repeat(seq(',', $.label_range))
+      $.label_range, repeat(seq(',', $.label_range))
     ),
 
     label_range: $ => seq(
-      $.label,
-      optional($.label_range_suffix)
+      $.label, optional(seq('..', $.label))
     ),
 
-    label_range_suffix: $ => seq('..', $.label),
-
-    label: $ => choice(
-      $.number,
-      $.string_literal,
-      $.qualident
-    ),
+    label: $ => choice($.integer, $.string, $.qualident),
 
     while_statement: $ => seq(
       $.kWhile, $.expression, $.kDo,
-      optional($.statement),
-      repeat(seq(';', optional($.statement))),
-      $.kEnd
-    ),
-
-    for_statement: $ => seq(
-      $.kFor, field("var", $.ident), ':=', $.expression, $.kTo, $.expression,
-      optional(seq($.kBy, $.expression)),
-      $.kDo,
-      optional($.statement),
-      repeat(seq(';', optional($.statement))),
+      seq(
+        optional($.statement),
+        repeat(seq(';', optional($.statement)))
+      ),
+      repeat(seq(
+        $.kElseif, $.expression, $.kDo,
+        seq(
+          optional($.statement),
+          repeat(seq(';', optional($.statement)))
+        )
+      )),
       $.kEnd
     ),
 
     repeat_statement: $ => seq(
       $.kRepeat,
-      optional($.statement),
-      repeat(seq(';', optional($.statement))),
+      seq(
+        optional($.statement),
+        repeat(seq(';', optional($.statement)))
+      ),
       $.kUntil, $.expression
     ),
 
-    set_literal: $ => seq('{', optional($.set_elements), '}'),
+    for_statement: $ => seq(
+      $.kFor, $.ident, ':=', $.expression, $.kTo, $.expression,
+      optional(seq($.kBy, $.const_expression)),
+      $.kDo,
+      seq(
+        optional($.statement),
+        repeat(seq(';', optional($.statement)))
+      ),
+      $.kEnd
+    ),
 
-    set_elements: $ => seq($.element, repeat(seq(',', $.element))),
+    // ============================================================
+    // Tokens — ИСПРАВЛЕНИЕ: прямые regex, без seq/repeat внутри token()
+    // ============================================================
+    string: $ => token(choice(
+      /"[^"\n]*"/,
+      /[0-9][0-9A-F]*X/
+    )),
 
-    element: $ => seq($.expression, optional($.range_suffix)),
-
-    range_suffix: $ => seq('..', $.expression),
-
-    ident_def: $ => seq($.ident, optional('*')),
-
-    string_literal: $ => token(string_literal),
     number: $ => choice($.integer, $.real),
-    integer: $ => token(int_literal),
-    real: $ => token(real_number),
-    ident: $ => token(identifier),
+
+    integer: $ => token(choice(
+      /[0-9]+/,
+      /[0-9][0-9A-F]*H/
+    )),
+
+    real: $ => token(/[0-9]+\.[0-9]*([EeDd][+-]?[0-9]+)?/),
+
+    ident: $ => token(/[a-zA-Z][a-zA-Z0-9]*/),
+
     comment: $ => token(/\(\*([^*]|\*[^)]|\*\*+[^)])*\*+\)/),
 
-    kModule: $ => 'MODULE',
-    kEnd: $ => 'END',
-    kBegin: $ => 'BEGIN',
-    kImport: $ => 'IMPORT',
-    kConst: $ => 'CONST',
-    kType: $ => 'TYPE',
-    kVar: $ => 'VAR',
-    kProcedure: $ => 'PROCEDURE',
-    kArray: $ => 'ARRAY',
-    kOf: $ => 'OF',
-    kRecord: $ => 'RECORD',
-    kPointer: $ => 'POINTER',
-    kTo: $ => 'TO',
-    kIf: $ => 'IF',
-    kThen: $ => 'THEN',
-    kElseif: $ => 'ELSIF',
-    kElse: $ => 'ELSE',
-    kCase: $ => 'CASE',
-    kWhile: $ => 'WHILE',
-    kDo: $ => 'DO',
-    kFor: $ => 'FOR',
+    // ============================================================
+    // Mathematical operators
+    // ============================================================
+    kPlus:  $ => '+',
+    kStar:  $ => '*',
+    kMinus: $ => '-',
+    kSlash: $ => '/',
+
+    // ============================================================
+    // Keywords
+    // ============================================================
     kBy: $ => 'BY',
-    kRepeat: $ => 'REPEAT',
-    kUntil: $ => 'UNTIL',
-    kReturn: $ => 'RETURN',
+    kDo: $ => 'DO',
+    kIf: $ => 'IF',
     kIn: $ => 'IN',
     kIs: $ => 'IS',
+    kOf: $ => 'OF',
     kOr: $ => 'OR',
+    kTo: $ => 'TO',
     kDiv: $ => 'DIV',
+    kEnd: $ => 'END',
+    kFor: $ => 'FOR',
     kMod: $ => 'MOD',
     kNil: $ => 'NIL',
+    kVar: $ => 'VAR',
+    kCase: $ => 'CASE',
+    kElse: $ => 'ELSE',
+    kThen: $ => 'THEN',
     kTrue: $ => 'TRUE',
+    kType: $ => 'TYPE',
+    kArray: $ => 'ARRAY',
+    kBegin: $ => 'BEGIN',
+    kConst: $ => 'CONST',
     kFalse: $ => 'FALSE',
+    kUntil: $ => 'UNTIL',
+    kWhile: $ => 'WHILE',
+    kElseif: $ => 'ELSIF',
+    kImport: $ => 'IMPORT',
+    kModule: $ => 'MODULE',
+    kRecord: $ => 'RECORD',
+    kRepeat: $ => 'REPEAT',
+    kReturn: $ => 'RETURN',
+    kPointer: $ => 'POINTER',
+    kProcedure: $ => 'PROCEDURE',
   }
 });

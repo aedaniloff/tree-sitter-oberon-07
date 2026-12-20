@@ -1,6 +1,6 @@
 [
   {
-    "type": "actual_parameters",
+    "type": "actual_params",
     "named": true,
     "fields": {},
     "children": {
@@ -8,7 +8,30 @@
       "required": false,
       "types": [
         {
-          "type": "exp_list",
+          "type": "expression_list",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "add_operator",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "kMinus",
+          "named": true
+        },
+        {
+          "type": "kOr",
+          "named": true
+        },
+        {
+          "type": "kPlus",
           "named": true
         }
       ]
@@ -143,24 +166,17 @@
   {
     "type": "const_decl",
     "named": true,
-    "fields": {
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "ident_def",
-            "named": true
-          }
-        ]
-      }
-    },
+    "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
-          "type": "expression",
+          "type": "const_expression",
+          "named": true
+        },
+        {
+          "type": "ident_def",
           "named": true
         }
       ]
@@ -186,6 +202,21 @@
     }
   },
   {
+    "type": "const_expression",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "designator",
     "named": true,
     "fields": {},
@@ -194,34 +225,11 @@
       "required": true,
       "types": [
         {
-          "type": "exp_list",
-          "named": true
-        },
-        {
-          "type": "ident",
-          "named": true
-        },
-        {
           "type": "qualident",
           "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "designator_with_params",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "actual_parameters",
-          "named": true
         },
         {
-          "type": "designator",
+          "type": "selector",
           "named": true
         }
       ]
@@ -229,25 +237,6 @@
   },
   {
     "type": "element",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "expression",
-          "named": true
-        },
-        {
-          "type": "range_suffix",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "exp_list",
     "named": true,
     "fields": {},
     "children": {
@@ -270,7 +259,7 @@
       "required": true,
       "types": [
         {
-          "type": "relation_suffix",
+          "type": "relation",
           "named": true
         },
         {
@@ -281,15 +270,34 @@
     }
   },
   {
+    "type": "expression_list",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "factor",
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
-          "type": "designator_with_params",
+          "type": "actual_params",
+          "named": true
+        },
+        {
+          "type": "designator",
           "named": true
         },
         {
@@ -317,11 +325,11 @@
           "named": true
         },
         {
-          "type": "set_literal",
+          "type": "set",
           "named": true
         },
         {
-          "type": "string_literal",
+          "type": "string",
           "named": true
         }
       ]
@@ -347,7 +355,7 @@
     }
   },
   {
-    "type": "field_list_sequence",
+    "type": "field_list_seq",
     "named": true,
     "fields": {},
     "children": {
@@ -364,24 +372,21 @@
   {
     "type": "for_statement",
     "named": true,
-    "fields": {
-      "var": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "ident",
-            "named": true
-          }
-        ]
-      }
-    },
+    "fields": {},
     "children": {
       "multiple": true,
       "required": true,
       "types": [
         {
+          "type": "const_expression",
+          "named": true
+        },
+        {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "ident",
           "named": true
         },
         {
@@ -412,10 +417,10 @@
     }
   },
   {
-    "type": "formal_parameters",
+    "type": "formal_params",
     "named": true,
     "fields": {
-      "return_type": {
+      "returntype": {
         "multiple": false,
         "required": false,
         "types": [
@@ -473,16 +478,22 @@
             "named": true
           }
         ]
+      },
+      "paramtype": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "formal_type",
+            "named": true
+          }
+        ]
       }
     },
     "children": {
-      "multiple": true,
-      "required": true,
+      "multiple": false,
+      "required": false,
       "types": [
-        {
-          "type": "formal_type",
-          "named": true
-        },
         {
           "type": "kVar",
           "named": true
@@ -495,11 +506,15 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
           "type": "ident",
+          "named": true
+        },
+        {
+          "type": "kStar",
           "named": true
         }
       ]
@@ -508,17 +523,16 @@
   {
     "type": "ident_list",
     "named": true,
-    "fields": {
-      "name": {
-        "multiple": true,
-        "required": true,
-        "types": [
-          {
-            "type": "ident_def",
-            "named": true
-          }
-        ]
-      }
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "ident_def",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -564,9 +578,9 @@
     "type": "import",
     "named": true,
     "fields": {
-      "alias": {
+      "impmodule": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "ident",
@@ -574,9 +588,9 @@
           }
         ]
       },
-      "module": {
+      "modulealias": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "ident",
@@ -614,7 +628,7 @@
       "required": true,
       "types": [
         {
-          "type": "number",
+          "type": "integer",
           "named": true
         },
         {
@@ -622,7 +636,7 @@
           "named": true
         },
         {
-          "type": "string_literal",
+          "type": "string",
           "named": true
         }
       ]
@@ -634,25 +648,6 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "label",
-          "named": true
-        },
-        {
-          "type": "label_range_suffix",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "label_range_suffix",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
       "required": true,
       "types": [
         {
@@ -671,7 +666,7 @@
       "required": true,
       "types": [
         {
-          "type": "expression",
+          "type": "const_expression",
           "named": true
         }
       ]
@@ -744,7 +739,7 @@
     "type": "module_footer",
     "named": true,
     "fields": {
-      "name": {
+      "modulename": {
         "multiple": false,
         "required": true,
         "types": [
@@ -770,7 +765,7 @@
     "type": "module_header",
     "named": true,
     "fields": {
-      "name": {
+      "modulename": {
         "multiple": false,
         "required": true,
         "types": [
@@ -787,6 +782,33 @@
       "types": [
         {
           "type": "kModule",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "mul_operator",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "kDiv",
+          "named": true
+        },
+        {
+          "type": "kMod",
+          "named": true
+        },
+        {
+          "type": "kSlash",
+          "named": true
+        },
+        {
+          "type": "kStar",
           "named": true
         }
       ]
@@ -890,7 +912,7 @@
       "required": true,
       "types": [
         {
-          "type": "actual_parameters",
+          "type": "actual_params",
           "named": true
         },
         {
@@ -904,7 +926,7 @@
     "type": "procedure_decl",
     "named": true,
     "fields": {
-      "name": {
+      "procname": {
         "multiple": false,
         "required": true,
         "types": [
@@ -933,24 +955,17 @@
   {
     "type": "procedure_heading",
     "named": true,
-    "fields": {
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "ident_def",
-            "named": true
-          }
-        ]
-      }
-    },
+    "fields": {},
     "children": {
       "multiple": true,
       "required": true,
       "types": [
         {
-          "type": "formal_parameters",
+          "type": "formal_params",
+          "named": true
+        },
+        {
+          "type": "ident_def",
           "named": true
         },
         {
@@ -969,7 +984,7 @@
       "required": true,
       "types": [
         {
-          "type": "formal_parameters",
+          "type": "formal_params",
           "named": true
         },
         {
@@ -1016,30 +1031,15 @@
     }
   },
   {
-    "type": "range_suffix",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "expression",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "record_type",
     "named": true,
     "fields": {
-      "base": {
+      "parentrec": {
         "multiple": false,
         "required": false,
         "types": [
           {
-            "type": "qualident",
+            "type": "base_type",
             "named": true
           }
         ]
@@ -1050,7 +1050,7 @@
       "required": true,
       "types": [
         {
-          "type": "field_list_sequence",
+          "type": "field_list_seq",
           "named": true
         },
         {
@@ -1084,25 +1084,6 @@
     }
   },
   {
-    "type": "relation_suffix",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "relation",
-          "named": true
-        },
-        {
-          "type": "simple_expression",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "repeat_statement",
     "named": true,
     "fields": {},
@@ -1130,22 +1111,7 @@
     }
   },
   {
-    "type": "set_elements",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "element",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "set_literal",
+    "type": "selector",
     "named": true,
     "fields": {},
     "children": {
@@ -1153,7 +1119,30 @@
       "required": false,
       "types": [
         {
-          "type": "set_elements",
+          "type": "expression_list",
+          "named": true
+        },
+        {
+          "type": "ident",
+          "named": true
+        },
+        {
+          "type": "qualident",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "set",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "element",
           "named": true
         }
       ]
@@ -1168,7 +1157,15 @@
       "required": true,
       "types": [
         {
-          "type": "kOr",
+          "type": "add_operator",
+          "named": true
+        },
+        {
+          "type": "kMinus",
+          "named": true
+        },
+        {
+          "type": "kPlus",
           "named": true
         },
         {
@@ -1257,11 +1254,7 @@
           "named": true
         },
         {
-          "type": "kDiv",
-          "named": true
-        },
-        {
-          "type": "kMod",
+          "type": "mul_operator",
           "named": true
         }
       ]
@@ -1289,22 +1282,15 @@
   {
     "type": "type_decl",
     "named": true,
-    "fields": {
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "ident_def",
-            "named": true
-          }
-        ]
-      }
-    },
+    "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "ident_def",
+          "named": true
+        },
         {
           "type": "type",
           "named": true
@@ -1386,6 +1372,10 @@
           "named": true
         },
         {
+          "type": "kElseif",
+          "named": true
+        },
+        {
           "type": "kEnd",
           "named": true
         },
@@ -1417,19 +1407,7 @@
     "named": false
   },
   {
-    "type": "*",
-    "named": false
-  },
-  {
-    "type": "+",
-    "named": false
-  },
-  {
     "type": ",",
-    "named": false
-  },
-  {
-    "type": "-",
     "named": false
   },
   {
@@ -1438,10 +1416,6 @@
   },
   {
     "type": "..",
-    "named": false
-  },
-  {
-    "type": "/",
     "named": false
   },
   {
@@ -1566,6 +1540,10 @@
     "named": true
   },
   {
+    "type": "kMinus",
+    "named": true
+  },
+  {
     "type": "kMod",
     "named": true
   },
@@ -1586,6 +1564,10 @@
     "named": true
   },
   {
+    "type": "kPlus",
+    "named": true
+  },
+  {
     "type": "kPointer",
     "named": true
   },
@@ -1603,6 +1585,14 @@
   },
   {
     "type": "kReturn",
+    "named": true
+  },
+  {
+    "type": "kSlash",
+    "named": true
+  },
+  {
+    "type": "kStar",
     "named": true
   },
   {
@@ -1638,7 +1628,7 @@
     "named": true
   },
   {
-    "type": "string_literal",
+    "type": "string",
     "named": true
   },
   {
