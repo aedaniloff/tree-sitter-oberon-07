@@ -1,0 +1,184 @@
+MODULE FullTest;
+(* regular comment *)
+(*** triple-star comment *)
+
+IMPORT Out, Strings := StringUtils;
+
+CONST
+  Zero    = 0;
+  One     = 1;
+  Hex     = 0FFH;
+  HexStr  = 0AX;
+  R1      = 1.5;
+  R2      = 1.5E10;
+  R3      = 1.5E+10;
+  R4      = 1.5E-10;
+  Str     = "hello";
+  Bool    = TRUE;
+  F       = FALSE;
+  N       = NIL;
+  Set     = {1, 2, 3..5, 7};
+  Neg     = -1;
+  Pos     = +1;
+  Complex = (1 + 2) * 3 - 4 DIV 2 MOD 3;
+  Log     = TRUE & FALSE OR TRUE;
+  Eq      = 1 = 2;
+  Neq     = 1 # 2;
+  Lt      = 1 < 2;
+  Le      = 1 <= 2;
+  Gt      = 1 > 2;
+  Ge      = 1 >= 2;
+  InSet   = 1 IN {1, 2};
+  NotTest = ~TRUE;
+
+TYPE
+  Alias     = INTEGER;
+  Arr       = ARRAY 10 OF INTEGER;
+  Arr2      = ARRAY 10, 20 OF INTEGER;
+  EmptyRec  = RECORD END;
+  Rec       = RECORD
+                x: INTEGER;
+                y: REAL
+              END;
+  Rec2      = RECORD (Rec)
+                z: BOOLEAN
+              END;
+  Ptr       = POINTER TO Rec;
+  ProcType  = PROCEDURE;
+  ProcType2 = PROCEDURE (x: INTEGER): INTEGER;
+  ProcType3 = PROCEDURE (VAR x: INTEGER; y: ARRAY OF INTEGER): INTEGER;
+
+VAR
+  i:    INTEGER;
+  r:    REAL;
+  b:    BOOLEAN;
+  arr:  Arr;
+  rec:  Rec;
+  ptr:  Ptr;
+  proc: ProcType;
+
+PROCEDURE Empty;
+BEGIN
+END Empty;
+
+PROCEDURE NoBegin;
+END NoBegin;
+
+PROCEDURE WithParams(x: INTEGER);
+BEGIN
+  i := x
+END WithParams;
+
+PROCEDURE WithVar(VAR x: INTEGER);
+BEGIN
+  x := 0
+END WithVar;
+
+PROCEDURE WithReturn(x: INTEGER): INTEGER;
+BEGIN
+  RETURN x + 1
+END WithReturn;
+
+PROCEDURE WithRetNoExpr;
+BEGIN
+  RETURN
+END WithRetNoExpr;
+
+PROCEDURE WithArrParam(a: ARRAY OF INTEGER);
+BEGIN
+END WithArrParam;
+
+PROCEDURE WithArrParam2(a: ARRAY OF ARRAY OF INTEGER);
+BEGIN
+END WithArrParam2;
+
+PROCEDURE Exported*;
+BEGIN
+END Exported;
+
+PROCEDURE Outer;
+  PROCEDURE Inner;
+  BEGIN
+    i := 0
+  END Inner;
+BEGIN
+  Inner
+END Outer;
+
+BEGIN
+  (* --- присваивания и выражения --- *)
+  i := 0;
+  i := i + 1;
+  i := i - 1;
+  i := i * 2;
+  i := i DIV 2;
+  i := i MOD 2;
+  i := i OR 1;
+  b := TRUE & FALSE;
+  b := ~TRUE;
+  b := (i = 0) OR (i # 1);
+  b := (i < 2) OR (i <= 2) OR (i > 2) OR (i >= 2);
+  b := 1 IN {1, 2};
+  b := ptr IS Rec;
+
+  (* --- designators: все селекторы --- *)
+  arr[0] := 5;
+  rec.x  := 5;
+  rec.y  := 1.5;
+  ptr    := NIL;
+  NEW(ptr);
+  ptr.x   := 5;
+  ptr^.x  := 5;
+  ptr     := ptr(Rec);
+  r       := ptr(Rec).y;
+
+  (* --- вызовы процедур --- *)
+  Empty;
+  WithParams(1);
+  WithVar(i);
+  WithReturn(i);
+
+  (* --- IF --- *)
+  IF i = 0 THEN
+    i := 1
+  END;
+
+  IF i = 0 THEN
+    i := 1
+  ELSIF i = 1 THEN
+    i := 2
+  ELSIF i = 2 THEN
+    i := 3
+  ELSE
+    i := 0
+  END;
+
+  (* --- CASE: все виды меток + пустая ветвь --- *)
+  CASE i OF
+    0:       i := 1
+  | 1, 2:    i := 2
+  | 3..5:    i := 3
+  | "a":     i := 4
+  | Alias:   i := 5
+  END;
+
+  (* --- WHILE --- *)
+  WHILE i < 10 DO
+    i := i + 1
+  END;
+
+  (* --- REPEAT --- *)
+  REPEAT
+    i := i - 1
+  UNTIL i = 0;
+
+  (* --- FOR (с BY и без) --- *)
+  FOR i := 0 TO 10 DO
+    i := i
+  END;
+
+  FOR i := 10 TO 0 BY -1 DO
+    i := i
+  END
+  
+END FullTest.

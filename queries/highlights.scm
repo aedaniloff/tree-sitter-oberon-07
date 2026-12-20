@@ -1,36 +1,36 @@
 ;; Query-файл для подсветки синтаксиса языка Oberon-07
-;; Синхронизирован с актуальной grammar.js
+;; Синхронизирован с исправленной grammar.js
 
 ; ============================================
 ; Имена модулей
 ; ============================================
 (module_header
-  name: (ident) @namespace)
+  modulename: (ident) @namespace)
 
 (module_footer
-  name: (ident) @namespace)
+  modulename: (ident) @namespace)
 
 ; ============================================
 ; Импорт
 ; ============================================
-(import_decl
-  alias: (ident) @namespace)
+(import
+  modulealias: (ident) @namespace)
 
-(import_decl
-  module: (ident) @module)
+(import
+  impmodule: (ident) @module)
 
 ; ============================================
 ; Определения констант
 ; ============================================
 (const_decl
-  name: (ident_def
+  (ident_def
     (ident) @constant))
 
 ; ============================================
 ; Определения типов
 ; ============================================
 (type_decl
-  name: (ident_def
+  (ident_def
     (ident) @type.definition))
 
 ; ============================================
@@ -63,8 +63,8 @@
     (qualident) @variable))
 
 ; Формальные параметры процедур
-(formal_parameters
-  return_type: (qualident) @type)
+(formal_params
+  returntype: (qualident) @type)
 
 (fp_section
   param: (ident) @variable)
@@ -214,7 +214,7 @@
 ; ============================================
 (integer) @number
 (real) @number
-(string_literal) @string
+(string) @string
 
 ; ============================================
 ; Комментарии
@@ -225,16 +225,16 @@
 ; Объявление процедуры
 ; ============================================
 (procedure_heading
-  name: (ident_def
+  (ident_def
     (ident) @function))
 
 (procedure_decl
-  name: (ident) @function)
+  procname: (ident) @function)
 
 ; ============================================
 ; Множества
 ; ============================================
-(set_literal
+(set
   "{" @punctuation.bracket
   "}" @punctuation.bracket)
 

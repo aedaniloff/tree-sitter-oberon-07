@@ -4,9 +4,6 @@ module.exports = grammar({
   word: $ => $.ident,
 
   rules: {
-    // ============================================================
-    // Module
-    // ============================================================
     module: $ => seq(
       $.module_header,
       optional($.import_list),
@@ -29,9 +26,6 @@ module.exports = grammar({
       )
     ),
 
-    // ============================================================
-    // Imports
-    // ============================================================
     import_list: $ => seq(
       $.kImport, $.import, repeat(seq(',', $.import)), ';'
     ),
@@ -41,9 +35,6 @@ module.exports = grammar({
       optional(seq(':=', field("impmodule", $.ident)))
     ),
 
-    // ============================================================
-    // Declarations
-    // ============================================================
     const_decls: $ => seq($.kConst, repeat($.const_decl)),
     const_decl: $ => seq($.ident_def, '=', $.const_expression, ';'),
     const_expression: $ => $.expression,
@@ -52,7 +43,6 @@ module.exports = grammar({
     type_decl: $ => seq($.ident_def, '=', $.type, ';'),
 
     type: $ => choice($.base_type, $.struct_type),
-
     base_type: $ => $.qualident,
 
     struct_type: $ => choice(
@@ -65,7 +55,6 @@ module.exports = grammar({
     array_type: $ => seq(
       $.kArray, $.length, repeat(seq(',', $.length)), $.kOf, $.type
     ),
-
     length: $ => $.const_expression,
 
     record_type: $ => seq(
@@ -80,13 +69,9 @@ module.exports = grammar({
     )),
 
     field_list: $ => seq($.ident_list, ':', $.type),
-
-    ident_list: $ => seq(
-      $.ident_def, repeat(seq(',', $.ident_def))
-    ),
+    ident_list: $ => seq($.ident_def, repeat(seq(',', $.ident_def))),
 
     pointer_type: $ => seq($.kPointer, $.kTo, $.type),
-
     procedure_type: $ => seq($.kProcedure, optional($.formal_params)),
 
     formal_params: $ => seq(
@@ -119,9 +104,6 @@ module.exports = grammar({
     variable_decls: $ => seq($.kVar, repeat($.variable_decl)),
     variable_decl: $ => seq($.ident_list, ':', $.type, ';'),
 
-    // ============================================================
-    // Procedures
-    // ============================================================
     procedure_decl: $ => seq(
       $.procedure_heading, ';',
       $.procedure_body,
@@ -132,6 +114,7 @@ module.exports = grammar({
       $.kProcedure, $.ident_def, optional($.formal_params)
     ),
 
+    // ← ИСПРАВЛЕНИЕ 1: expression после RETURN теперь optional
     procedure_body: $ => seq(
       optional($.const_decls),
       optional($.type_decls),
@@ -144,13 +127,10 @@ module.exports = grammar({
           repeat(seq(';', optional($.statement)))
         )
       )),
-      optional(seq($.kReturn, $.expression)),
+      optional(seq($.kReturn, optional($.expression))),  // ← ИСПРАВЛЕНО!
       $.kEnd
     ),
 
-    // ============================================================
-    // Expressions
-    // ============================================================
     expression: $ => seq(
       $.simple_expression,
       optional(seq($.relation, $.simple_expression))
@@ -178,16 +158,18 @@ module.exports = grammar({
       $.kStar, $.kSlash, $.kDiv, $.kMod, '&'
     ),
 
+    // ← ИСПРАВЛЕНИЕ 3: prec(1) для вызова функции
     factor: $ => choice(
       $.number,
       $.string,
       $.kNil, $.kTrue, $.kFalse,
       $.set,
-      seq($.designator, optional($.actual_params)),
+      prec(1, seq($.designator, optional($.actual_params))),  // ← ИСПРАВЛЕНО!
       seq('(', $.expression, ')'),
       seq('~', $.factor)
     ),
 
+    // ← ИСПРАВЛЕНИЕ 3: prec(2) для type guard
     designator: $ => prec.left(seq(
       $.qualident,
       repeat($.selector)
@@ -197,12 +179,9 @@ module.exports = grammar({
       seq('.', $.ident),
       seq('[', $.expression_list, ']'),
       '^',
-      seq('(', $.qualident, ')')
+      prec(2, seq('(', $.qualident, ')'))  // ← ИСПРАВЛЕНО!
     ),
 
-    // ============================================================
-    // Sets
-    // ============================================================
     set: $ => seq(
       '{',
       optional(seq($.element, repeat(seq(',', $.element)))),
@@ -222,9 +201,6 @@ module.exports = grammar({
       '(', optional($.expression_list), ')'
     ),
 
-    // ============================================================
-    // Statements
-    // ============================================================
     statement: $ => choice(
       $.assignment,
       $.procedure_call,
@@ -289,7 +265,6 @@ module.exports = grammar({
 
     label: $ => choice($.integer, $.string, $.qualident),
 
-    // ИСПРАВЛЕНО: WHILE без ELSIF (ELSIF нет в стандарте Oberon-07)
     while_statement: $ => seq(
       $.kWhile, $.expression, $.kDo,
       seq(
@@ -319,9 +294,6 @@ module.exports = grammar({
       $.kEnd
     ),
 
-    // ============================================================
-    // Tokens — ИСПРАВЛЕНИЕ: прямые regex, без seq/repeat/choice внутри token()
-    // ============================================================
     string: $ => token(choice(
       /"[^"\n]*"/,
       /[0-9][0-9A-F]*X/
@@ -334,23 +306,17 @@ module.exports = grammar({
       /[0-9][0-9A-F]*H/
     )),
 
-    real: $ => token(/[0-9]+\.[0-9]*([EeDd][+-]?[0-9]+)?/),
+    // ← ИСПРАВЛЕНИЕ 2: минимум ОДНА цифра после точки
+    real: $ => token(/[0-9]+\.[0-9]+([EeDd][+-]?[0-9]+)?/),
 
     ident: $ => token(/[a-zA-Z][a-zA-Z0-9]*/),
-
     comment: $ => token(/\(\*([^*]|\*[^)]|\*\*+[^)])*\*+\)/),
 
-    // ============================================================
-    // Mathematical operators
-    // ============================================================
     kPlus:  $ => '+',
     kStar:  $ => '*',
     kMinus: $ => '-',
     kSlash: $ => '/',
 
-    // ============================================================
-    // Keywords
-    // ============================================================
     kBy: $ => 'BY',
     kDo: $ => 'DO',
     kIf: $ => 'IF',
