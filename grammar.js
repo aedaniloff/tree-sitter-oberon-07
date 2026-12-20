@@ -289,19 +289,13 @@ module.exports = grammar({
 
     label: $ => choice($.integer, $.string, $.qualident),
 
+    // ИСПРАВЛЕНО: WHILE без ELSIF (ELSIF нет в стандарте Oberon-07)
     while_statement: $ => seq(
       $.kWhile, $.expression, $.kDo,
       seq(
         optional($.statement),
         repeat(seq(';', optional($.statement)))
       ),
-      repeat(seq(
-        $.kElseif, $.expression, $.kDo,
-        seq(
-          optional($.statement),
-          repeat(seq(';', optional($.statement)))
-        )
-      )),
       $.kEnd
     ),
 
@@ -326,7 +320,7 @@ module.exports = grammar({
     ),
 
     // ============================================================
-    // Tokens — ИСПРАВЛЕНИЕ: прямые regex, без seq/repeat внутри token()
+    // Tokens — ИСПРАВЛЕНИЕ: прямые regex, без seq/repeat/choice внутри token()
     // ============================================================
     string: $ => token(choice(
       /"[^"\n]*"/,
