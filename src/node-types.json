@@ -61,6 +61,21 @@
     }
   },
   {
+    "type": "base_type",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "qualident",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "case_clause",
     "named": true,
     "fields": {},
@@ -546,7 +561,7 @@
     }
   },
   {
-    "type": "import_decl",
+    "type": "import",
     "named": true,
     "fields": {
       "alias": {
@@ -580,7 +595,7 @@
       "required": true,
       "types": [
         {
-          "type": "import_decl",
+          "type": "import",
           "named": true
         },
         {
@@ -1203,6 +1218,33 @@
     }
   },
   {
+    "type": "struct_type",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "array_type",
+          "named": true
+        },
+        {
+          "type": "pointer_type",
+          "named": true
+        },
+        {
+          "type": "procedure_type",
+          "named": true
+        },
+        {
+          "type": "record_type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "term",
     "named": true,
     "fields": {},
@@ -1234,23 +1276,11 @@
       "required": true,
       "types": [
         {
-          "type": "array_type",
+          "type": "base_type",
           "named": true
         },
         {
-          "type": "pointer_type",
-          "named": true
-        },
-        {
-          "type": "procedure_type",
-          "named": true
-        },
-        {
-          "type": "qualident",
-          "named": true
-        },
-        {
-          "type": "record_type",
+          "type": "struct_type",
           "named": true
         }
       ]

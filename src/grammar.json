@@ -179,7 +179,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "import_decl"
+          "name": "import"
         },
         {
           "type": "REPEAT",
@@ -192,7 +192,7 @@
               },
               {
                 "type": "SYMBOL",
-                "name": "import_decl"
+                "name": "import"
               }
             ]
           }
@@ -203,7 +203,7 @@
         }
       ]
     },
-    "import_decl": {
+    "import": {
       "type": "SEQ",
       "members": [
         {
@@ -328,8 +328,21 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "qualident"
+          "name": "base_type"
         },
+        {
+          "type": "SYMBOL",
+          "name": "struct_type"
+        }
+      ]
+    },
+    "base_type": {
+      "type": "SYMBOL",
+      "name": "qualident"
+    },
+    "struct_type": {
+      "type": "CHOICE",
+      "members": [
         {
           "type": "SYMBOL",
           "name": "array_type"

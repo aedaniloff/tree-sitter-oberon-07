@@ -44,10 +44,10 @@ module.exports = grammar({
     ),
 
     import_list: $ => seq(
-      $.kImport, $.import_decl, repeat(seq(',', $.import_decl)), ';'
+      $.kImport, $.import, repeat(seq(',', $.import)), ';'
     ),
 
-    import_decl: $ => seq(
+    import: $ => seq(
       field("alias", $.ident),
       optional(seq(':=', field("module", $.ident)))
     ),
@@ -59,7 +59,14 @@ module.exports = grammar({
     type_decl: $ => seq(field("name", $.ident_def), '=', $.type, ';'),
 
     type: $ => choice(
-      $.qualident,
+      $.base_type,
+      $.struct_type
+    ),
+
+    // base_type определён здесь (один раз!)
+    base_type: $ => $.qualident,
+
+    struct_type: $ => choice(
       $.array_type,
       $.record_type,
       $.pointer_type,
