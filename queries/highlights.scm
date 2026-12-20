@@ -189,11 +189,11 @@
   "&"
   "~"
   ":="
-  "+"
-  "-"
-  "*"
-  "/"
   "^"
+  (kPlus)
+  (kMinus)
+  (kStar)
+  (kSlash)
 ] @operator
 
 (kDiv) @operator

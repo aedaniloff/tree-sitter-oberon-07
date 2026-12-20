@@ -1,0 +1,46 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "oberon07",
+      "camelcase": "Oberon07",
+      "title": "Oberon07",
+      "scope": "source.oberon07",
+      "file-types": [
+        "obn",
+        "obn07",
+        "mod",
+        "Mod"
+      ],
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^oberon07$",
+      "class-name": "TreeSitterOberon07"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "Oberon-07 Rev.2016 language parser",
+    "authors": [
+      {
+        "name": "Alexadner Danilov",
+        "email": "ae.daniloff@gmail.com",
+        "url": ""
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/aedaniloff/tree-sitter-oberon-07",
+      "funding": ""
+    }
+  },
+  "bindings": {
+    "c": true,
+    "go": true,
+    "java": false,
+    "node": true,
+    "python": true,
+    "rust": true,
+    "swift": true,
+    "zig": false
+  }
+}
