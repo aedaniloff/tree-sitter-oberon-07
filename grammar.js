@@ -164,13 +164,13 @@ module.exports = grammar({
       $.string,
       $.kNil, $.kTrue, $.kFalse,
       $.set,
-      prec(1, seq($.designator, optional($.actual_params))),  // ← ИСПРАВЛЕНО!
+      prec(1, seq($.designator, optional($.actual_params))),
       seq('(', $.expression, ')'),
       seq('~', $.factor)
     ),
 
     // ← ИСПРАВЛЕНИЕ 3: prec(2) для type guard
-    designator: $ => prec.left(seq(
+    designator: $ => prec.right(2, seq(
       $.qualident,
       repeat($.selector)
     )),
@@ -179,7 +179,7 @@ module.exports = grammar({
       seq('.', $.ident),
       seq('[', $.expression_list, ']'),
       '^',
-      prec(2, seq('(', $.qualident, ')'))  // ← ИСПРАВЛЕНО!
+      prec(3, seq('(', $.qualident, ')'))  // ← ИСПРАВЛЕНО!
     ),
 
     set: $ => seq(
@@ -214,7 +214,8 @@ module.exports = grammar({
     assignment: $ => seq($.designator, ':=', $.expression),
 
     procedure_call: $ => seq(
-      $.designator, optional($.actual_params)
+      $.designator, 
+      prec(1, optional($.actual_params))
     ),
 
     if_statement: $ => seq(
