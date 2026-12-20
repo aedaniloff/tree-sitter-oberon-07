@@ -1,92 +1,95 @@
 ;; Query-файл для подсветки синтаксиса языка Oberon-07
-;; Основано на Oberon-07 Language Report (revised 2016/2013)
+;; Синхронизирован с актуальной grammar.js
 
 ; ============================================
 ; Имена модулей
 ; ============================================
-(module
-  (module_header (ident) @namespace))
-(module
-  (module_footer (ident) @namespace))
+(module_header
+  name: (ident) @namespace)
+
+(module_footer
+  name: (ident) @namespace)
+
+; ============================================
+; Импорт
+; ============================================
+(import_decl
+  alias: (ident) @namespace)
+
+(import_decl
+  module: (ident) @module)
 
 ; ============================================
 ; Определения констант
 ; ============================================
 (const_decl
-  (ident_def (ident) @constant))
+  name: (ident_def
+    (ident) @constant))
 
 ; ============================================
 ; Определения типов
 ; ============================================
 (type_decl
-  (ident_def (ident) @type.definition))
+  name: (ident_def
+    (ident) @type.definition))
 
 ; ============================================
 ; Записи: поля
 ; ============================================
 (field_list
   (ident_list
-    (ident_def (ident) @property)))
+    (ident_def
+      (ident) @property)))
 
 ; ============================================
 ; Доступ к полям записи или qualified identifiers
 ; ============================================
 (designator
-  (qualident (ident) @namespace)
-  (selector (ident) @property))
+  (qualident
+    (ident) @namespace)
+  (selector
+    "."
+    (ident) @property))
 
-; ============================================
-; Типы
-; ============================================
-(type) @type
-
-; Тип-массив
-(array_type
-  (kArray) @keyword
-  (kOf) @keyword)
-
-; ============================================
 ; Объявления переменных
-; ============================================
 (variable_decl
   (ident_list
-    (ident_def (ident) @variable)))
+    (ident_def
+      (ident) @variable)))
 
 ; Переменные в присваивании
 (assignment
-  (designator (qualident) @variable))
+  (designator
+    (qualident) @variable))
 
-; ============================================
 ; Формальные параметры процедур
-; ============================================
-(formal_params
-  returntype: (qualident) @type)
+(formal_parameters
+  return_type: (qualident) @type)
 
 (fp_section
-  param: (ident) @variable
-  paramtype: (formal_type) @type)
+  param: (ident) @variable)
 
-; ============================================
 ; Базовые типы Oberon-07
-; ============================================
 (base_type
   (qualident
     (ident) @type.builtin
     (#any-of? @type.builtin
       "BOOLEAN" "BYTE" "CHAR" "INTEGER" "REAL" "SET")))
 
-; ============================================
 ; Вызовы процедур (квалифицированные, Module.Proc)
-; ============================================
 (procedure_call
   (designator
-    (qualident (ident) @namespace)
-    (selector (ident) @function.call)))
+    (qualident
+      (ident) @namespace)
+    (selector
+      "."
+      (ident) @function.call)))
 
 ; Вызовы процедур (локальные)
 (procedure_call
   (designator
-    (qualident (ident) @function.call)))
+    (qualident
+      (ident) @function.call)))
 
 ; Стандартные процедуры и функции Oberon-07
 (procedure_call
@@ -101,56 +104,103 @@
 ; Ключевые слова Oberon-07
 ; ============================================
 [
-  (kDo) (kIn) (kIs) (kOf) (kEnd) (kVar) (kThen) (kType)
-  (kArray) (kBegin) (kConst) (kModule) (kImport) (kRecord)
-  (kPointer) (kReturn)
+  (kModule)
+  (kEnd)
+  (kBegin)
+  (kImport)
+  (kConst)
+  (kType)
+  (kVar)
+  (kProcedure)
+  (kArray)
+  (kOf)
+  (kRecord)
+  (kPointer)
+  (kTo)
+  (kReturn)
 ] @keyword
 
-; Ключевые слова для условных выражений IF
+; Ключевые слова для условных выражений IF/CASE
 (if_statement
   [
-    (kIf) (kThen) (kElse) (kElseif)
+    (kIf)
+    (kThen)
+    (kElseif)
+    (kElse)
   ] @conditional)
 
-; Ключевые слова для CASE
 (case_statement
-  (kCase) @conditional)
+  [
+    (kCase)
+    (kOf)
+  ] @conditional)
 
-; Ключевые слова для циклов FOR, REPEAT, WHILE
+; Ключевые слова для циклов
 (for_statement
   [
-    (kFor) (kTo) (kBy) (kDo) (kEnd)
+    (kFor)
+    (kTo)
+    (kBy)
+    (kDo)
   ] @repeat)
 
 (repeat_statement
   [
-    (kRepeat) (kUntil)
+    (kRepeat)
+    (kUntil)
   ] @repeat)
 
 (while_statement
   [
-    (kWhile) (kDo) (kEnd)
+    (kWhile)
+    (kDo)
   ] @repeat)
 
 ; ============================================
 ; Скобки и знаки препинания
 ; ============================================
 [
-  "(" ")" "[" "]" "{" "}"
+  "("
+  ")"
+  "["
+  "]"
+  "{"
+  "}"
 ] @punctuation.bracket
 
 [
-  ";" "," ":" ".." "."
+  ";"
+  ","
+  ":"
+  ".."
+  "."
 ] @punctuation.delimiter
 
 ; ============================================
 ; Операторы
 ; ============================================
 [
-  (kDiv) (kOr) (kMod)
-  (kPlus) (kStar) (kMinus) (kSlash)
-  "&" "~" ":=" "=" "#" "<" "<=" ">" ">=" "^"
+  "="
+  "#"
+  "<"
+  "<="
+  ">"
+  ">="
+  "&"
+  "~"
+  ":="
+  "+"
+  "-"
+  "*"
+  "/"
+  "^"
 ] @operator
+
+(kDiv) @operator
+(kMod) @operator
+(kOr) @operator
+(kIn) @operator
+(kIs) @operator
 
 ; ============================================
 ; Стандартные константы Oberon-07
@@ -160,13 +210,11 @@
 (kFalse) @boolean
 
 ; ============================================
-; Значения
+; Значения (Числа и Строки)
 ; ============================================
-(number) @number
+(integer) @number
 (real) @number
-(hex_integer) @number
-(char_literal) @string
-(string) @string
+(string_literal) @string
 
 ; ============================================
 ; Комментарии
@@ -176,18 +224,17 @@
 ; ============================================
 ; Объявление процедуры
 ; ============================================
-(procedure_decl
-  (procedure_heading
-    (ident_def (ident) @function))
-  (ident) @function)
+(procedure_heading
+  name: (ident_def
+    (ident) @function))
 
-; Ключевое слово PROCEDURE
-(kProcedure) @keyword.function
+(procedure_decl
+  name: (ident) @function)
 
 ; ============================================
 ; Множества
 ; ============================================
-(set
+(set_literal
   "{" @punctuation.bracket
   "}" @punctuation.bracket)
 
